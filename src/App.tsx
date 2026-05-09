@@ -4,10 +4,10 @@ import { AuthGuard } from '@/components/shared/AuthGuard'
 import { AppShell } from '@/components/shared/AppShell'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
+import { SalarySettingsPage } from '@/features/salary/SalarySettingsPage'
 
 // Placeholder pages — real implementations come in later tasks
 const DashboardPage = () => <div className="text-2xl font-semibold">Dashboard (coming soon)</div>
-const SalarySettingsPage = () => <div className="text-2xl font-semibold">Salary Settings (coming soon)</div>
 const ExpensesPage = () => <div className="text-2xl font-semibold">Expenses (coming soon)</div>
 const ReportsPage = () => <div className="text-2xl font-semibold">Reports (coming soon)</div>
 const GoalsPage = () => <div className="text-2xl font-semibold">Goals (coming soon)</div>
