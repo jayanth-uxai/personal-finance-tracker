@@ -1,0 +1,11 @@
+import { Outlet } from 'react-router-dom'
+import { Sidebar } from './Sidebar'
+
+export const AppShell = () => (
+  <div className="flex min-h-screen">
+    <Sidebar />
+    <main className="flex-1 p-6 overflow-auto bg-background">
+      <Outlet />
+    </main>
+  </div>
+)
