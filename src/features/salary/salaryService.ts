@@ -14,10 +14,9 @@ export const fetchLatestSalaryConfig = async (userId: string): Promise<SalaryCon
 }
 
 export const upsertSalaryConfig = async (userId: string, payload: UpsertSalaryConfig): Promise<SalaryConfig> => {
-  const row = { user_id: userId, ...payload }
   const { data, error } = await supabase
     .from('salary_configs')
-    .insert(row as never)
+    .insert({ user_id: userId, ...payload })
     .select()
     .single()
   if (error) throw error
