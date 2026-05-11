@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { formatCurrency, formatDate } from '@/lib/utils'
-import { CATEGORY_LABELS, WARNING_THRESHOLDS } from '@/lib/constants'
+import { CATEGORY_LABELS } from '@/lib/constants'
 import type { Expense } from '@/types/expense.types'
 import type { ExpenseCategory } from '@/lib/constants'
 
@@ -26,9 +26,9 @@ export const ExpensesPage = () => {
   const [showForm, setShowForm] = useState(false)
   const [editingExpense, setEditingExpense] = useState<Expense | undefined>()
 
-  const alloc = config ? computeAllocation(config.monthly_salary, config.savings_divisor) : null
-  const needsWarning = alloc && totals.needs > alloc.spendingBudget * WARNING_THRESHOLDS.NEEDS
-  const wantsWarning = alloc && totals.wants > alloc.spendingBudget * WARNING_THRESHOLDS.WANTS
+  const alloc = config ? computeAllocation(config.monthly_salary) : null
+  const needsWarning = alloc && totals.needs > alloc.needs
+  const wantsWarning = alloc && totals.wants > alloc.wants
 
   useEffect(() => {
     if (user) store.fetchExpenses(user.id)
@@ -58,8 +58,8 @@ export const ExpensesPage = () => {
       {(needsWarning || wantsWarning) && (
         <Alert variant="destructive">
           <AlertDescription>
-            {needsWarning && <p>Needs spending exceeds 50% of your budget.</p>}
-            {wantsWarning && <p>Wants spending exceeds 30% of your budget.</p>}
+            {needsWarning && <p>Needs spending exceeds your 50% target.</p>}
+            {wantsWarning && <p>Wants spending exceeds your 20% target.</p>}
           </AlertDescription>
         </Alert>
       )}

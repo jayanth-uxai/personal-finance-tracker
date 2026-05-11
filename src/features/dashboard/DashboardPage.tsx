@@ -36,7 +36,7 @@ export const DashboardPage = () => {
     )
   }
 
-  const alloc = computeAllocation(config.monthly_salary, config.savings_divisor)
+  const alloc = computeAllocation(config.monthly_salary)
   const salary = config.monthly_salary
 
   return (
@@ -48,20 +48,20 @@ export const DashboardPage = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <AllocationCard
           title="Needs"
-          amount={alloc.needsAmount}
-          percentage={Math.round((alloc.needsAmount / salary) * 100)}
+          amount={alloc.needs}
+          percentage={50}
           colorClass="text-blue-600"
         />
         <AllocationCard
           title="Wants"
-          amount={alloc.wantsAmount}
-          percentage={Math.round((alloc.wantsAmount / salary) * 100)}
+          amount={alloc.wants}
+          percentage={20}
           colorClass="text-amber-600"
         />
         <AllocationCard
           title="Investments"
-          amount={alloc.investmentTarget}
-          percentage={Math.round((alloc.investmentTarget / salary) * 100)}
+          amount={alloc.investments}
+          percentage={30}
           colorClass="text-green-600"
         />
       </div>

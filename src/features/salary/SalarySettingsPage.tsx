@@ -1,38 +1,39 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { useAuthStore } from '@/store/authStore'
 import { useSalaryStore } from '@/store/salaryStore'
-import { computeAllocation } from '@/types/salary.types'
+import { computeAllocation, FIRE_ALLOCATION } from '@/types/salary.types'
 import { formatCurrency } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 
 export const SalarySettingsPage = () => {
   const { user } = useAuthStore()
   const { config, fetchConfig, saveConfig, isLoading } = useSalaryStore()
   const [salary, setSalary] = useState('')
-  const [divisor, setDivisor] = useState('')
 
   useEffect(() => {
     if (user) fetchConfig(user.id)
   }, [user, fetchConfig])
 
   useEffect(() => {
-    if (config) {
-      setSalary(String(config.monthly_salary))
-      setDivisor(String(config.savings_divisor))
-    }
+    if (config) setSalary(String(config.monthly_salary))
   }, [config])
 
   const salaryNum = Number(salary)
-  const divisorNum = Number(divisor)
-  const preview = salaryNum > 0 && divisorNum > 0 ? computeAllocation(salaryNum, divisorNum) : null
+  const preview = salaryNum > 0 ? computeAllocation(salaryNum) : null
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: { preventDefault(): void }) => {
     e.preventDefault()
-    if (!user || !salaryNum || !divisorNum) return
-    await saveConfig(user.id, { monthly_salary: salaryNum, savings_divisor: divisorNum })
+    if (!user || !salaryNum) return
+    try {
+      await saveConfig(user.id, { monthly_salary: salaryNum })
+      toast.success('Settings saved')
+    } catch {
+      toast.error('Failed to save settings')
+    }
   }
 
   return (
@@ -41,6 +42,9 @@ export const SalarySettingsPage = () => {
       <Card>
         <CardHeader>
           <CardTitle>Monthly Income</CardTitle>
+          <CardDescription>
+            Your budget follows the FIRE 50/20/30 rule — built for aggressive wealth building.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -56,33 +60,26 @@ export const SalarySettingsPage = () => {
                 min={1}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="divisor">Savings Divisor</Label>
-              <Input
-                id="divisor"
-                type="number"
-                value={divisor}
-                onChange={(e) => setDivisor(e.target.value)}
-                placeholder="50"
-                required
-                min={1}
-              />
-              <p className="text-xs text-muted-foreground">
-                Investment target = Salary ÷ Divisor (e.g. divisor 50 = invest 2% monthly)
-              </p>
+
+            <div className="rounded-md border divide-y text-sm">
+              {[
+                { label: 'Needs', pct: FIRE_ALLOCATION.needs, amount: preview?.needs, color: 'text-blue-600' },
+                { label: 'Wants', pct: FIRE_ALLOCATION.wants, amount: preview?.wants, color: 'text-amber-600' },
+                { label: 'Investments', pct: FIRE_ALLOCATION.investments, amount: preview?.investments, color: 'text-emerald-600' },
+              ].map(({ label, pct, amount, color }) => (
+                <div key={label} className="flex items-center justify-between px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <span className={`font-semibold ${color}`}>{Math.round(pct * 100)}%</span>
+                    <span className="text-muted-foreground">{label}</span>
+                  </div>
+                  <span className="font-medium tabular-nums">
+                    {amount == null ? '—' : formatCurrency(amount)}
+                  </span>
+                </div>
+              ))}
             </div>
-            {preview && (
-              <div className="rounded-md border p-4 space-y-1 text-sm bg-muted/50">
-                <p className="font-medium mb-2">Allocation Preview</p>
-                <p>Investment Target: <strong>{formatCurrency(preview.investmentTarget)}</strong></p>
-                <p>Spending Budget: <strong>{formatCurrency(preview.spendingBudget)}</strong></p>
-                <p className="text-muted-foreground pl-4">↳ Needs (50%): {formatCurrency(preview.needsAmount)}</p>
-                <p className="text-muted-foreground pl-4">↳ Wants (30%): {formatCurrency(preview.wantsAmount)}</p>
-                <p className="text-muted-foreground pl-4">↳ Remaining (20%): {formatCurrency(preview.investmentsFromBudget)}</p>
-              </div>
-            )}
-            {isLoading && <p className="text-sm text-muted-foreground">Saving…</p>}
-            <Button type="submit" disabled={isLoading}>
+
+            <Button type="submit" disabled={isLoading || !salaryNum}>
               Save Settings
             </Button>
           </form>

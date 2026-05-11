@@ -32,12 +32,12 @@ export const generateInsights = (
     })
   }
 
-  if (wantsPct > 30) {
-    const reduce = wantsPct - 30
+  if (wantsPct > 20) {
+    const reduce = wantsPct - 20
     insights.push({
       type: 'suggestion',
       category: 'wants',
-      message: `You spent ${wantsPct.toFixed(0)}% on lifestyle. Reduce by ${reduce.toFixed(0)}%.`,
+      message: `You spent ${wantsPct.toFixed(0)}% on lifestyle. Reduce by ${reduce.toFixed(0)}% to hit your 20% target.`,
       severity: 'warning',
     })
   }

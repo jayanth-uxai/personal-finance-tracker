@@ -12,14 +12,13 @@ export type Database = {
       salary_configs: {
         Row: {
           id: string; user_id: string; monthly_salary: number
-          savings_divisor: number; effective_from: string
-          created_at: string; updated_at: string
+          effective_from: string; created_at: string; updated_at: string
         }
         Insert: {
-          id?: string; user_id: string; monthly_salary: number; savings_divisor: number
+          id?: string; user_id: string; monthly_salary: number
           effective_from?: string; created_at?: string; updated_at?: string
         }
-        Update: { monthly_salary?: number; savings_divisor?: number; updated_at?: string }
+        Update: { monthly_salary?: number; updated_at?: string }
         Relationships: []
       }
       expenses: {

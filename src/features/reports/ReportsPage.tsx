@@ -70,7 +70,7 @@ export const ReportsPage = () => {
     if (!user || !config) return
     setIsGenerating(true)
     try {
-      const alloc = computeAllocation(config.monthly_salary, config.savings_divisor)
+      const alloc = computeAllocation(config.monthly_salary)
       const totalExpenses = breakdown.reduce((s, c) => s + c.amount, 0)
       const totalInvested = breakdown.find((c) => c.category === 'investment')?.amount ?? 0
       const savingsRate =
@@ -92,7 +92,7 @@ export const ReportsPage = () => {
         breakdown,
         totalExpenses,
         totalInvested,
-        alloc.investmentTarget,
+        alloc.investments,
       )
       await upsertInsights(newReport.id, user.id, newInsights)
       setReport(newReport)
